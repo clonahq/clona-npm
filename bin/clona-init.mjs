@@ -9,10 +9,10 @@ const pkgPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..',
 const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
 
 function printHelp() {
-  process.stdout.write(`@clonahq/cli v${pkg.version}
+  process.stdout.write(`Clona CLI setup v${pkg.version}
 
 Usage:
-  npx @clonahq/cli init [options]
+  npx github:clonahq/clona-npm init [options]
 
 Options:
   --version TAG        Install a specific clona release tag (default: latest)
@@ -40,7 +40,7 @@ async function main() {
     return 0;
   }
   if (args[0] !== 'init') {
-    process.stderr.write(`Unknown command "${args[0]}". Run \`npx @clonahq/cli init\` to install and set up Clona.\n`);
+    process.stderr.write(`Unknown command "${args[0]}". Run \`npx github:clonahq/clona-npm init\` to install and set up Clona.\n`);
     return 1;
   }
 

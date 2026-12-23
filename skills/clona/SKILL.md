@@ -1,11 +1,11 @@
 ---
 name: clona
-description: Operate Clona hardware-isolated Linux sandboxes, instant snapshots/forks, multi-service stacks (clona.toml), Git worktree environments, shared volumes, private VPCs, reusable NAT gateways, built-in DNS filtering, CI runner pools, and runtime security forensics via the clona CLI, MCP server, or REST API. Use when creating disposable dev/test/agent machines, running untrusted code safely, setting up worktree stacks, configuring VPC egress or DNS filtering, or investigating forensic bundles.
+description: Operate Clona hardware-isolated Linux sandboxes, snapshots and forks, multi-service stacks (clona.toml), Git worktree environments, shared volumes, private VPCs, reusable NAT gateways, built-in DNS filtering, and runtime security forensics via the clona CLI, MCP server, or REST API. Use when creating disposable dev/test/agent machines, running untrusted code safely, setting up worktree stacks, configuring VPC egress or DNS filtering, or investigating forensic bundles.
 ---
 
 # Clona Agent Skill
 
-Use Clona to create isolated Linux sandboxes in milliseconds, clone running environments like Git, wire multi-service stacks, and inspect untrusted workloads safely.
+Use Clona to create isolated Linux sandboxes, clone running environments like Git, wire multi-service stacks, and inspect untrusted workloads safely.
 
 Full reference: fetch `https://clonahq.com/llms-full.txt` (complete Markdown docs) or `https://clonahq.com/llms.txt` (index).
 
@@ -45,8 +45,6 @@ Never hardcode the API key or commit it.
 | Fixed static IP or Proxy/WG exit | Reusable NAT Gateway | `clona nat create ...` + `clona vpc nat attach <vpc> <nat>` |
 | Ad/tracker/malware domain blocking | Built-in DNS Filter | `clona create ... --dns-filter` or `clona vpc dns-filter set <vpc>` |
 | Detonate untrusted code / malware | Security Box + Forensics | `clona create ubuntu24 --security-monitor --on-match pause` + `clona security bundle <id>` |
-| Boot any Docker/OCI image natively | Native OCI Boot | `clona create oci://redis:7-alpine --stack dev --service redis` |
-| Standard `docker` / `docker compose` / `k3d` | Clona Docker Driver (1 VM/container) | `clona docker serve` + `clona docker install-context --use`, or auto-enable inside a VM with `clona create --docker-driver` / `clona.toml` (`docker_driver = true`) / `clona docker enable-in-sandbox <id>` |
 
 ## 3. Examples
 
@@ -57,14 +55,14 @@ Never hardcode the API key or commit it.
 SBX=$(clona create ubuntu24 --size m --auto-resize --max-size xl --local-tz | jq -r .sandbox_id)
 clona exec "$SBX" "git clone https://github.com/org/repo /workspace && cd /workspace && npm ci"
 
-# Capture warm state and fork N isolated copies in milliseconds
+# Capture warm state and fork N isolated copies
 clona snapshot "$SBX" --label deps-warm
 clona fork "$SBX" --count 3
 ```
 
 ### Multi-Service Stack (`clona.toml`)
 
-Services reach each other on private DNS as `<service>.<stack>.internal`:
+Services on the same host reach each other on private DNS as `<service>.<stack>.internal`:
 
 ```toml
 [stack]
@@ -108,15 +106,6 @@ clona security bundle "$SBX" -o report.clona-bundle.json
 ```
 
 Inspect bundles visually at `/dashboard/security-box/investigate` or query `/v1/security/alerts`.
-
-### Warm CI jobs
-
-Use an existing pool. Check the job report’s exit code before marking a build successful.
-
-```bash
-clona ci build-snapshot --pool ci-test --repo . --warmup-cmd "cargo fetch"
-clona ci run --pool ci-test --repo . --job unit --command "cargo test"
-```
 
 See [Python SDK](https://clonahq.com/docs/python-sdk), [Kubernetes](https://clonahq.com/docs/kubernetes), [MCP tools](https://clonahq.com/docs/ai-agents-mcp#mcp-tools), [CLI](https://clonahq.com/docs/cli-reference) and [REST API](https://clonahq.com/docs/api-reference).
 

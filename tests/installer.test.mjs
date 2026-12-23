@@ -213,7 +213,7 @@ esac
     const tomlContent = fs.readFileSync(path.join(projectDir, 'clona.toml'), 'utf8');
     assert.equal(tomlContent.includes(secretKey), false);
     assert.equal(logs.join('\n').includes(secretKey), false);
-    assert.equal(logs.some((l) => l.includes('destroyed automatically')), true);
+    assert.equal(logs.some((l) => l.includes('Running one short disposable sandbox check')), true);
   } finally {
     await srv.close();
     fs.rmSync(tmpDir, { recursive: true, force: true });
