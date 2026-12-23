@@ -37,14 +37,14 @@ Never hardcode the API key or commit it.
 | Need | Use | Command / Config |
 | --- | --- | --- |
 | Quick disposable command | One-shot sandbox | `clona run -- <cmd>` |
-| Interactive dev / coding agent box | Persistent sandbox | `clona create ubuntu24 --size s --auto-resize --max-size l --local-tz` |
+| Interactive dev / coding agent box | Persistent sandbox | `clona create ubuntu --size s --auto-resize --max-size l --local-tz` |
 | Parallel experiments or retries | Live snapshot + fork | `clona snapshot <id> --label warm` then `clona fork <id> --count 4` |
 | App + DB + Cache together | Named Stack (`clona.toml`) | `clona stack up` / `clona stack fork <src> --to <dst>` |
 | Per-branch isolated dev env | Git Worktree integration | `clona worktree init` + `clona daemon status` + `git worktree add` |
 | Shared repo across VMs | Shared Volume | `clona volume create <name> --git <url>` |
 | Fixed static IP or Proxy/WG exit | Reusable NAT Gateway | `clona nat create ...` + `clona vpc nat attach <vpc> <nat>` |
 | Ad/tracker/malware domain blocking | Built-in DNS Filter | `clona create ... --dns-filter` or `clona vpc dns-filter set <vpc>` |
-| Detonate untrusted code / malware | Security Box + Forensics | `clona create ubuntu24 --security-monitor --on-match pause` + `clona security bundle <id>` |
+| Detonate untrusted code / malware | Security Box + Forensics | `clona create ubuntu --security-monitor --on-match pause` + `clona security bundle <id>` |
 
 ## 3. Examples
 
@@ -52,7 +52,7 @@ Never hardcode the API key or commit it.
 
 ```bash
 # Boot once and install dependencies
-SBX=$(clona create ubuntu24 --size m --auto-resize --max-size xl --local-tz | jq -r .sandbox_id)
+SBX=$(clona create ubuntu --size m --auto-resize --max-size xl --local-tz | jq -r .sandbox_id)
 clona exec "$SBX" "git clone https://github.com/org/repo /workspace && cd /workspace && npm ci"
 
 # Capture warm state and fork N isolated copies
@@ -100,7 +100,7 @@ clona vpc dns-filter set prod --sinkhole zero-ip --category ads --category track
 ### Security Box and Forensic Workbench
 
 ```bash
-SBX=$(clona create ubuntu24 --security-monitor --on-match pause --dns-filter | jq -r .sandbox_id)
+SBX=$(clona create ubuntu --security-monitor --on-match pause --dns-filter | jq -r .sandbox_id)
 clona exec "$SBX" "printf 'monitor check'"
 clona security bundle "$SBX" -o report.clona-bundle.json
 ```
